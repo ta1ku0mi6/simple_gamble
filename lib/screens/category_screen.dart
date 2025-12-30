@@ -22,21 +22,30 @@ class CategoryScreen extends StatelessWidget {
             );
           }
 
-          return ListView.builder(
+          return ReorderableListView.builder(
             itemCount: categories.length,
+            onReorder: (oldIndex, newIndex) {
+              provider.reorderCategories(oldIndex, newIndex);
+            },
             itemBuilder: (context, index) {
               final category = categories[index];
               return ListTile(
+                key: ValueKey(category.id),
                 leading: CircleAvatar(
                   child: Icon(_getCategoryIcon(category.name)),
                 ),
                 title: Text(category.name),
-                trailing: category.isDefault
-                    ? const Chip(label: Text('デフォルト'))
-                    : IconButton(
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!category.isDefault)
+                      IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () => _confirmDelete(context, provider, category),
                       ),
+                    const Icon(Icons.drag_handle),
+                  ],
+                ),
                 onTap: () => _showEditDialog(context, provider, category),
               );
             },
@@ -154,17 +163,15 @@ class CategoryScreen extends StatelessWidget {
   IconData _getCategoryIcon(String categoryName) {
     switch (categoryName) {
       case 'パチンコ':
-        return Icons.casino;
+        return Icons.adjust; // パチンコ玉をイメージ
       case 'パチスロ':
-        return Icons.videogame_asset;
+        return Icons.view_module; // スロットのリールをイメージ
       case '競馬':
-        return Icons.directions_run;
+        return Icons.emoji_events; // トロフィー（レース）
       case '競輪':
         return Icons.pedal_bike;
       case '競艇':
         return Icons.directions_boat;
-      case 'オートレース':
-        return Icons.sports_motorsports;
       case '宝くじ':
         return Icons.confirmation_number;
       default:

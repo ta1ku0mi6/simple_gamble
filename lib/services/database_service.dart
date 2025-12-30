@@ -17,6 +17,16 @@ class DatabaseService {
       for (var category in defaultCategories) {
         await categoryBox.put(category.id, category);
       }
+    } else {
+      // マイグレーション: 既存カテゴリにsortOrderを設定
+      int index = 0;
+      for (var category in categoryBox.values) {
+        if (category.sortOrder == 0 && index > 0) {
+          category.sortOrder = index;
+          await categoryBox.put(category.id, category);
+        }
+        index++;
+      }
     }
   }
 
@@ -82,9 +92,25 @@ class DatabaseService {
   Map<String, int> getCategoryBalances() {
     final Map<String, int> balances = {};
     for (var transaction in transactionBox.values) {
-      balances[transaction.categoryId] = 
+      balances[transaction.categoryId] =
           (balances[transaction.categoryId] ?? 0) + transaction.amount;
     }
     return balances;
+  }
+
+  Map<int, int> getDailyBalances(int year, int month) {
+    final Map<int, int> balances = {};
+    final transactions = getTransactionsByMonth(year, month);
+    for (var t in transactions) {
+      balances[t.date.day] = (balances[t.date.day] ?? 0) + t.amount;
+    }
+    return balances;
+  }
+
+  List<GambleTransaction> getTransactionsByDate(int year, int month, int day) {
+    return transactionBox.values.where((t) {
+      return t.date.year == year && t.date.month == month && t.date.day == day;
+    }).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
   }
 }

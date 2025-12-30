@@ -21,13 +21,14 @@ class GambleCategoryAdapter extends TypeAdapter<GambleCategory> {
       name: fields[1] as String,
       iconCode: fields[2] as int,
       isDefault: fields[3] as bool,
+      sortOrder: fields[4] as int,
     );
   }
 
   @override
   void write(BinaryWriter writer, GambleCategory obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -35,7 +36,9 @@ class GambleCategoryAdapter extends TypeAdapter<GambleCategory> {
       ..writeByte(2)
       ..write(obj.iconCode)
       ..writeByte(3)
-      ..write(obj.isDefault);
+      ..write(obj.isDefault)
+      ..writeByte(4)
+      ..write(obj.sortOrder);
   }
 
   @override

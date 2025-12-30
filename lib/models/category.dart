@@ -16,23 +16,24 @@ class GambleCategory extends HiveObject {
   @HiveField(3)
   bool isDefault;
 
+  @HiveField(4)
+  int sortOrder;
+
   GambleCategory({
     required this.id,
     required this.name,
     required this.iconCode,
     this.isDefault = false,
+    this.sortOrder = 0,
   });
 
   static List<GambleCategory> getDefaultCategories() {
     return [
-      GambleCategory(id: 'pachinko', name: 'パチンコ', iconCode: 0xe900, isDefault: true),
-      GambleCategory(id: 'slot', name: 'パチスロ', iconCode: 0xe901, isDefault: true),
-      GambleCategory(id: 'horse', name: '競馬', iconCode: 0xe902, isDefault: true),
-      GambleCategory(id: 'keirin', name: '競輪', iconCode: 0xe903, isDefault: true),
-      GambleCategory(id: 'boat', name: '競艇', iconCode: 0xe904, isDefault: true),
-      GambleCategory(id: 'auto', name: 'オートレース', iconCode: 0xe905, isDefault: true),
-      GambleCategory(id: 'lottery', name: '宝くじ', iconCode: 0xe906, isDefault: true),
-      GambleCategory(id: 'other', name: 'その他', iconCode: 0xe907, isDefault: true),
+      GambleCategory(id: 'pachinko', name: 'パチンコ', iconCode: 0xe900, isDefault: true, sortOrder: 0),
+      GambleCategory(id: 'slot', name: 'パチスロ', iconCode: 0xe901, isDefault: true, sortOrder: 1),
+      GambleCategory(id: 'horse', name: '競馬', iconCode: 0xe902, isDefault: true, sortOrder: 2),
+      GambleCategory(id: 'keirin', name: '競輪', iconCode: 0xe903, isDefault: true, sortOrder: 3),
+      GambleCategory(id: 'lottery', name: '宝くじ', iconCode: 0xe906, isDefault: true, sortOrder: 4),
     ];
   }
 }

@@ -48,6 +48,7 @@ class TransactionProvider extends ChangeNotifier {
   void _loadData() {
     _transactions = _db.getAllTransactions();
     _categories = _db.getAllCategories();
+    _categories.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     notifyListeners();
   }
 
@@ -99,11 +100,15 @@ class TransactionProvider extends ChangeNotifier {
     required String name,
     required int iconCode,
   }) async {
+    final maxSortOrder = _categories.isEmpty
+        ? 0
+        : _categories.map((c) => c.sortOrder).reduce((a, b) => a > b ? a : b);
     final category = GambleCategory(
       id: _uuid.v4(),
       name: name,
       iconCode: iconCode,
       isDefault: false,
+      sortOrder: maxSortOrder + 1,
     );
     await _db.addCategory(category);
     _loadData();
@@ -117,6 +122,20 @@ class TransactionProvider extends ChangeNotifier {
   Future<void> deleteCategory(String id) async {
     await _db.deleteCategory(id);
     _loadData();
+  }
+
+  Future<void> reorderCategories(int oldIndex, int newIndex) async {
+    if (oldIndex < newIndex) {
+      newIndex -= 1;
+    }
+    final category = _categories.removeAt(oldIndex);
+    _categories.insert(newIndex, category);
+
+    for (int i = 0; i < _categories.length; i++) {
+      _categories[i].sortOrder = i;
+      await _db.updateCategory(_categories[i]);
+    }
+    notifyListeners();
   }
 
   GambleCategory? getCategoryById(String id) {
@@ -138,5 +157,13 @@ class TransactionProvider extends ChangeNotifier {
       balances[month] = _db.getMonthlyBalance(year, month);
     }
     return balances;
+  }
+
+  Map<int, int> getDailyBalances(int year, int month) {
+    return _db.getDailyBalances(year, month);
+  }
+
+  List<GambleTransaction> getTransactionsByDate(int year, int month, int day) {
+    return _db.getTransactionsByDate(year, month, day);
   }
 }
